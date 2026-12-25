@@ -13,21 +13,22 @@ Design docs, architecture diagrams, POC write-ups and learning notes. The code l
 
 ## Project docs
 
-| Project | What's there |
-|---|---|
-| **[RAG Platform](projects/rag-platform)** | Architecture, design decisions, POCs and the delivery plan |
-| **[PayFlow](projects/payflow)** | Problem statement for payment ingestion and reconciliation |
-| **[Ad Personalization](projects/ad-personalization)** | Problem definition, high-level and low-level design, data architecture |
-| **[Financial Statistics Lab](projects/financial-statistics-lab)** | Guide to choosing a statistical test |
-| **[LLM SQL Generation](projects/llm-sql-generation)** | Business problem definition |
-| **[Feature Engineering Platform](projects/feature-engineering-platform)** | Design notes |
+| Category | Project | What's there |
+|---|---|---|
+| **AI** | **[RAG Platform](projects/rag-platform)** | Architecture, design decisions, POCs and the delivery plan |
+| | **[LLM SQL Generation](projects/llm-sql-generation)** | Business problem definition |
+| **Data engineering** | **[PayFlow](projects/payflow)** | Problem statement for payment ingestion and reconciliation |
+| | **[Feature Engineering Platform](projects/feature-engineering-platform)** | Design notes |
+| **ML and statistics** | **[Ad Personalization](projects/ad-personalization)** | Problem definition, high-level and low-level design, data architecture |
+| | **[Financial Statistics Lab](projects/financial-statistics-lab)** | Guide to choosing a statistical test |
 
-## Standalone POCs
+## Software design and architecture
 
-| POC | Question it explores |
-|---|---|
-| **[Intent routing](pocs/intent-routing)** | Does this request need search, RAG, SQL, a workflow or an agent? |
-| **[TypeScript agent runtime](pocs/ts-agent-runtime)** | What does a first agent look like in TypeScript? |
+**[System design](system-design)**: case studies from my projects, system design problems, and [reference architectures](diagrams#ai-platform-reference-architectures).
+
+## Experiments
+
+**[All experiments and POCs](pocs)**: embeddings, vector stores, web scraping, concurrency, intent routing and a TypeScript agent.
 
 ## Learning notes
 
@@ -41,7 +42,8 @@ Design docs, architecture diagrams, POC write-ups and learning notes. The code l
 |---|---|
 | One project's design, decisions or plan | `projects/<project>/` |
 | An experiment for one project | `projects/<project>/pocs/` |
-| An experiment that stands alone | `pocs/<name>/` |
+| An experiment that stands alone | `pocs/<name>/`, plus a row in `pocs/README.md` |
+| A system design problem | `system-design/<problem>/` |
 | Something you're learning | `learning/<topic>/` |
 | A diagram | `diagrams/` |
 
