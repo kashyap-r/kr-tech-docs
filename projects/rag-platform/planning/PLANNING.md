@@ -7,7 +7,8 @@ This document records **how the project is planned and delivered**: the goals, h
 | **Live tracker** | GitHub Issues (label `project:rag-platform`) and the "RAG Platform: Delivery" Project board |
 | **Source of the breakdown** | [`plan.yaml`](plan.yaml), synced to GitHub and rendered below with [`plan.py`](plan.py) |
 | **Decisions** | ADRs in [`docs/decisions/`](../decisions/), deep dives in `docs/deep-dives/` |
-| **Last re-plan** | Nov 2026 (after the code and design review) |
+| **Roadmap overview** | [rag-platform README](https://github.com/kashyap-r/kr-ai-workshop/tree/main/rag-platform#roadmap): six stages, milestones M0–M39 |
+| **Last re-plan** | 27 Dec 2026 (roadmap and slices joined into one plan) |
 
 ---
 
@@ -94,7 +95,7 @@ Why slices instead of continuing in order:
 - **Vertical value:** each slice is usable on its own, which limits the cost of slipping.
 - **Research is separated from delivery:** deep dives run alongside the slices without blocking them.
 
-Where each original milestone went:
+Where each original milestone went (M11–M25 here are the **September** numbers, no longer used):
 
 | Original | New home |
 |---|---|
@@ -110,6 +111,31 @@ Where each original milestone went:
 | M23 Production RAG | DD-15 |
 | M24 Advanced RAG, M25 RAG + agents | E06 Agent core, E07 Providers and sandbox (S4) |
 
+### Phase 3: One roadmap, M0–M39 (Dec 2026)
+
+The README roadmap and these slices had drifted apart. The README now shows **six stages** with milestones M0–M39, and this document holds the detail behind them. The M numbers in the breakdown match the README.
+
+| README stage | Milestones | Slice | Epics |
+|---|---|---|---|
+| 1. Foundation and ingestion | M0–M3.8 | Phase 1 | E00 |
+| 2. Retrieval | M4–M10 | Phase 1 | E00 |
+| 3. Grounded answers | M10.5 | S0 | E02 |
+| | M13, M14 | S1 | E03 |
+| | M11, M12, M15–M18 | S2 | E03, E04 |
+| 4. Production readiness | M22, M19 | S3 | E05, E08.S01 |
+| | M20, M21 | S4 | E12 |
+| | M23, M24 | S5, deep dives | E12 |
+| 5. Agents | M25–M36 | S4 | E05.S02, E06, E07, E08, E11 |
+| 6. Demo | M37–M39 | S5 | E09 |
+
+E01 (repo clean-up and CI) has no milestone number and runs alongside Stage 3.
+
+What changed:
+- **Agents are built in TypeScript**, in `ts-agent-runtime`, and call the Python pipeline as a tool (ADR M0.4).
+- **Added:** typed RAG client, action tools, progress streaming, MCP, multi-agent as a stretch, reliability, performance, deployment, failure analysis, experiments and feedback.
+- **Tracing moved from S4 to S3**, so agent runs can be inspected from the first one.
+- **The rules engine moved from S3 to S4**, where the agent first uses it.
+
 ### Slices and exit criteria
 
 | Slice | Outcome | Exit criteria |
@@ -117,11 +143,11 @@ Where each original milestone went:
 | **S0** Shareable and correct | Repo safe to share; integrity findings fixed | Stable IDs test passes; dense results carry full metadata; CI green |
 | **S1** Measured baseline | Golden set v1 + harness | Baseline report committed for dense / BM25 / hybrid / hybrid+rerank |
 | **S2** Grounded answers | Cited answers that abstain | Citation accuracy and faithfulness scored; ≥90% abstention on out-of-scope |
-| **S3** Access-aware | ACL pre-filter + rules engine tool | Zero leaks on access-restricted questions in CI |
-| **S4** Agent core and evaluation | Agent loop, guardrails, memory, providers, sandbox | Agent vs workflow table (accuracy, cost per correct answer, p50/p95, steps); safety suite green |
+| **S3** Access-aware | ACL pre-filter + tracing | Zero leaks on access-restricted questions in CI; every request traced |
+| **S4** Agent core and evaluation | Agent loop in TypeScript, RAG and rules tools, guardrails, memory, providers, sandbox, MCP | Agent vs workflow table (accuracy, cost per correct answer, p50/p95, steps); safety suite green |
 | **S5** Demo and showcase | UI, diagrams, video | 5-minute walkthrough from README |
 
-**Cut order if behind:** UI polish → second provider → Redis queue → bandit router (DD-19).
+**Cut order if behind:** multi-agent and A2A → UI polish → second provider → Redis queue → bandit router (DD-19).
 **Never cut:** the eval numbers, ACL, the agent loop, memory/state, the sandbox tool.
 
 ---
@@ -149,14 +175,14 @@ Generated from [`plan.yaml`](plan.yaml). Do not edit inside the markers; edit th
 | Milestone | Epics | Stories / spikes | Tasks | Done |
 |---|---|---|---|---|
 | **Phase 1: Retrieval pipeline (M0-M10)** (completed) | 1 | 9 | 0 | 10/10 |
-| **S0: Shareable and correct** | 2 | 7 | 14 | 0/23 |
+| **S0: Shareable and correct** | 2 | 7 | 14 | 2/23 |
 | **S1: Measured baseline** | 1 | 2 | 4 | 0/7 |
-| **S2: Grounded answers** | 1 | 2 | 5 | 0/8 |
-| **S3: Access-aware retrieval** | 1 | 2 | 5 | 0/8 |
-| **S4: Agent core and evaluation** | 3 | 8 | 19 | 0/30 |
-| **S5: Demo and showcase** | 1 | 2 | 4 | 0/7 |
-| **Deep dives (ongoing)** | 1 | 20 | 0 | 0/21 |
-| **Total** | | | | 10/114 |
+| **S2: Grounded answers** | 1 | 5 | 5 | 0/11 |
+| **S3: Access-aware retrieval** | 1 | 2 | 4 | 0/7 |
+| **S4: Agent core and evaluation** | 5 | 15 | 22 | 0/42 |
+| **S5: Demo and showcase** | 1 | 5 | 4 | 0/10 |
+| **Deep dives (ongoing)** | 1 | 21 | 0 | 0/22 |
+| **Total** | | | | 12/132 |
 
 ### Milestones and epics
 
@@ -167,7 +193,7 @@ flowchart LR
   end
   subgraph S0["S0: Shareable and correct"]
     E01["E01 Repo hygiene and shareability"]
-    E02["E02 Data integrity and provenance"]
+    E02["E02 Data integrity and provenance (M10.5)"]
   end
   P1 --> S0
   subgraph S1["S1: Measured baseline"]
@@ -186,6 +212,8 @@ flowchart LR
     E06["E06 Agent core"]
     E07["E07 Model providers and sandboxed code execution"]
     E08["E08 Agent evaluation and observability"]
+    E11["E11 Agent interoperability"]
+    E12["E12 Production engineering"]
   end
   S3 --> S4
   subgraph S5["S5: Demo and showcase"]
@@ -206,7 +234,7 @@ Legend: ✅ done · 🔵 in progress · ⬜ to do · ⛔ dropped
 
 **Goal.** Build an end-to-end retrieval pipeline over a fictional multi-country HR corpus (ZCompanyLLC: Sweden, Germany, India): ingest, parse, chunk, embed, index, query, understand, retrieve (hybrid), rerank and assemble context.  
 **Why.** Learn and demonstrate enterprise RAG engineering contract-first, with strict typing, tests and an ADR for every major decision.  
-**Links.** rag-platform/README.md (original M0-M25 table); rag-platform/docs/decisions/
+**Links.** kr-ai-workshop/rag-platform/README.md (roadmap); kr-tech-docs/projects/rag-platform/decisions/
 
 - ✅ **E00.S01** M0: Engineering foundation (scaffold, domain models, identity) _(story · done 2026-09-06)_
   - Delivered: uv + Python/TS structure; Typed domain contracts and document identity model; ADRs M0.1-M0.6
@@ -227,18 +255,18 @@ Legend: ✅ done · 🔵 in progress · ⬜ to do · ⛔ dropped
 - ✅ **E00.S09** Documentation pass and code + design review _(story · done 2026-11-25)_
   - Delivered: Architecture docs 0-10; Code review and design review written; Re-plan from M11-M25 to slices S0-S5
 
-#### ⬜ E01 · Repo hygiene and shareability
+#### 🔵 E01 · Repo hygiene and shareability
 `S0: Shareable and correct` · `P0` · areas: repo
 
 **Goal.** Make the repository safe and pleasant for an outside reviewer to clone, read and run.  
 **Why.** First impressions: third-party files in history, stale docs and missing CI undercut otherwise solid engineering.  
 
-- ⬜ **E01.S01** Remove third-party content from the repo and its history _(story · M)_
+- 🔵 **E01.S01** Remove third-party content from the repo and its history _(story · M)_
   - _As the repo owner, I want no third-party copyrighted documents in the repo or its history, so that it is safe to share publicly._
   - Acceptance: No third-party PDFs under docs/ in HEAD; History rewritten (git filter-repo) and force-pushed; verified with git log --all -- <path>; README states the corpus is synthetic
-  - ⬜ `E01.S01.T01` Inventory third-party files in docs/ and history _(XS)_
-    - [ ] List PDFs and their origin
-    - [ ] Decide keep/replace-with-link/delete for each
+  - ✅ `E01.S01.T01` Inventory third-party files in docs/ and history _(XS)_
+    - [x] List PDFs and their origin
+    - [x] Decide keep/replace-with-link/delete for each
   - ⬜ `E01.S01.T02` Rewrite history with git filter-repo _(S)_
     - [ ] Back up the repo
     - [ ] Run filter-repo for the listed paths
@@ -259,19 +287,19 @@ Legend: ✅ done · 🔵 in progress · ⬜ to do · ⛔ dropped
     - [ ] ruff + mypy --strict
     - [ ] pytest with coverage summary
     - [ ] Path filter on rag-platform/**
-- ⬜ **E01.S04** Accurate README and planning docs _(story · S)_
+- 🔵 **E01.S04** Accurate README and planning docs _(story · S)_
   - _As a reviewer, I want the README to tell me what this is, its status and how to run it in five minutes._
   - Acceptance: Milestone table reflects reality and links PLANNING.md; Quickstart verified on a clean clone; Architecture diagram embedded; Links to ADRs, deep dives and the project board
-  - ⬜ `E01.S04.T01` Rewrite rag-platform README _(S)_
+  - 🔵 `E01.S04.T01` Rewrite rag-platform README _(S)_
     - [ ] What/why in 5 lines
     - [ ] Status table linked to PLANNING.md
     - [ ] Quickstart
     - [ ] Doc map
-  - ⬜ `E01.S04.T02` Fix the template root README of the monorepo _(XS)_
-    - [ ] One line per sub-project
-    - [ ] Point to rag-platform as the flagship
+  - ✅ `E01.S04.T02` Fix the template root README of the monorepo _(XS)_
+    - [x] One line per sub-project
+    - [x] Point to rag-platform as the flagship
 
-#### ⬜ E02 · Data integrity and provenance
+#### ⬜ E02 · Data integrity and provenance (M10.5)
 `S0: Shareable and correct` · `P0` · areas: ingestion, retrieval
 
 **Goal.** Every chunk has a stable ID and full provenance on every retrieval path; query-understanding output is actually used.  
@@ -315,7 +343,7 @@ Legend: ✅ done · 🔵 in progress · ⬜ to do · ⛔ dropped
 **Why.** Design review headline: evaluation came last, so most decisions so far are unmeasured.  
 **Links.** DD-00; Design review D1, D2
 
-- ⬜ **E03.S01** Golden set v1 with span-based labels _(story · M)_
+- ⬜ **E03.S01** Golden set v1 with span-based labels (M13) _(story · M)_
   - _As an engineer, I want ~40 labelled questions whose labels survive re-chunking, so that I can compare pipeline variants fairly._
   - Acceptance: ~40 questions tagged single-hop, multi-hop, structured, out-of-scope, access-restricted; Labels are (doc_path, quote) spans; Versioned file with schema validation; At least 5 per tag
   - ⬜ `E03.S01.T01` Label schema and loader _(S)_
@@ -326,13 +354,19 @@ Legend: ✅ done · 🔵 in progress · ⬜ to do · ⛔ dropped
     - [ ] Draft per tag
     - [ ] Check each quote resolves
     - [ ] Freeze as v1
-- ⬜ **E03.S02** Retrieval eval harness and baseline _(story · M)_
+- ⬜ **E03.S02** Retrieval eval harness and baseline (M13-M14) _(story · M)_
   - _As an engineer, I want one command that scores retrieval, so that I get recall@k, MRR, nDCG, latency per variant._
   - Acceptance: CLI: eval retrieval --variant X writes a JSON + markdown report; Baseline numbers for dense, BM25, hybrid, hybrid+rerank committed; Per-tag breakdown
   - ⬜ `E03.S02.T01` Harness: metrics, runner, report _(M)_
   - ⬜ `E03.S02.T02` Run and commit baseline report _(S)_
 - ⬜ **E03.S03** DD-00: Evaluation foundations _(spike · M)_
   - Acceptance: docs/deep-dives/DD-00-evaluation.md and notebook merged; Second (harder) corpus chosen; Decision log updated
+- ⬜ **E03.S04** Failure analysis (M16) _(story · S)_
+  - _As an engineer, I want every wrong answer sorted by cause, so that I fix the right stage first._
+  - Acceptance: Each failed golden question tagged: retrieval, context, generation or data; Top causes listed in the eval report
+- ⬜ **E03.S05** Chunking and retrieval experiments (M17) _(story · M)_
+  - _As an engineer, I want to change one setting at a time and see the effect on the golden set._
+  - Acceptance: At least two chunking and two retrieval settings compared with the baseline; Kept or rejected with numbers in the decision log
 
 #### ⬜ E04 · Grounded generation and citations
 `S2: Grounded answers` · `P0` · areas: generation
@@ -340,17 +374,20 @@ Legend: ✅ done · 🔵 in progress · ⬜ to do · ⛔ dropped
 **Goal.** Answers that cite their evidence and abstain when evidence is missing.  
 **Why.** Original M11-M12; turns retrieval into a usable assistant and makes hallucination measurable.  
 
-- ⬜ **E04.S01** Answer generation service _(story · M)_
+- ⬜ **E04.S01** Answer generation service (M11) _(story · M)_
   - _As an employee, I want a direct answer to my HR question, so that I don't read five policies._
   - Acceptance: POST /answer streams tokens (SSE); Prompt template versioned; Timeouts and one retry; Uses provider-neutral ModelClient
   - ⬜ `E04.S01.T01` ModelClient interface + first provider _(S)_
   - ⬜ `E04.S01.T02` Answer endpoint with streaming _(M)_
-- ⬜ **E04.S02** Citations and abstention _(story · M)_
+- ⬜ **E04.S02** Citations and abstention (M12, M15) _(story · M)_
   - _As a user, I want every claim linked to a source, and an honest 'I don't know' when the corpus doesn't say._
   - Acceptance: Each answer sentence maps to >=1 chunk ID; Out-of-scope questions abstain >=90% on the golden set; Citation correctness and faithfulness scored
   - ⬜ `E04.S02.T01` Citation format and renderer _(S)_
   - ⬜ `E04.S02.T02` Abstention policy (score threshold + model instruction) _(S)_
   - ⬜ `E04.S02.T03` Answer eval: correctness, faithfulness, citation accuracy _(M)_
+- ⬜ **E04.S03** User feedback (M18) _(story · S)_
+  - _As a user, I want to say whether an answer helped, so that weak answers get fixed._
+  - Acceptance: Thumbs up/down and comment stored with the request ID; Reviewed feedback can be added to the golden set
 
 #### ⬜ E05 · Access control and rules engine
 `S3: Access-aware retrieval` · `P0` · areas: security
@@ -359,13 +396,13 @@ Legend: ✅ done · 🔵 in progress · ⬜ to do · ⛔ dropped
 **Why.** The corpus's real challenge is access control and multi-hop rule reasoning (leave, notice periods, holidays per jurisdiction).  
 **Links.** Design review D5; DD-11
 
-- ⬜ **E05.S01** Principal-aware ACL pre-filter _(story · M)_
+- ⬜ **E05.S01** Principal-aware ACL pre-filter (M22) _(story · M)_
   - _As an employee, I must not see a colleague's PIP notes; as HR, I can._
   - Acceptance: Caller principal (employee / manager / HR) on every request; Filtering happens before ranking; Zero leaks on access-restricted golden questions (test in CI)
   - ⬜ `E05.S01.T01` Principal model and employee table _(S)_
   - ⬜ `E05.S01.T02` Pre-filter in both lexical and dense paths _(M)_
   - ⬜ `E05.S01.T03` ACL leak test suite _(S)_
-- ⬜ **E05.S02** Jurisdiction rules engine as a tool _(story · M)_
+- ⬜ **E05.S02** Jurisdiction rules engine as a tool (M27.5) _(story · M)_
   - _As a user asking 'how many leave days do I have left', I want an exact number, not an LLM guess._
   - Acceptance: Rules for SE, DE, IN leave and holidays encoded as data; Typed function with tests; Callable as a tool with JSON schema
   - ⬜ `E05.S02.T01` Encode rules and holiday calendars _(M)_
@@ -374,23 +411,23 @@ Legend: ✅ done · 🔵 in progress · ⬜ to do · ⛔ dropped
 #### ⬜ E06 · Agent core
 `S4: Agent core and evaluation` · `P0` · areas: agents
 
-**Goal.** A controllable agent loop that plans, calls tools, remembers and stays within budget.  
+**Goal.** A controllable agent loop, in TypeScript, that plans, calls tools, remembers and stays within budget.  
 **Why.** Moves the platform from retrieval to reasoning and decisions; measured against a fixed workflow on the same eval set.  
-**Links.** DD-12; DD-13; DD-18
+**Links.** DD-12; DD-13; DD-18; ADR M0.4 (Python and TypeScript roles); kr-ai-workshop/ts-agent-runtime
 
-- ⬜ **E06.S01** Agent loop with tool registry and router _(story · L)_
+- ⬜ **E06.S01** Agent loop with tool registry and router (M27-M30) _(story · L)_
   - _As a user with a multi-hop question, I want the system to plan and call the right tools._
   - Acceptance: Tool registry with typed schemas (read vs write effects); Router chooses workflow vs agent by query type; Tool errors returned as values, not exceptions
   - ⬜ `E06.S01.T01` Tool registry and schemas _(M)_
   - ⬜ `E06.S01.T02` Agent loop (plan, act, observe) _(M)_
   - ⬜ `E06.S01.T03` Router: workflow vs agent _(S)_
-- ⬜ **E06.S02** Guardrails: Guardian, Ledger and HITL _(story · M)_
+- ⬜ **E06.S02** Guardrails: Guardian, Ledger and HITL (M33) _(story · M)_
   - _As an operator, I want every run bounded in steps, cost and time, and write actions approved by a human._
   - Acceptance: Iteration cap, loop detection, token/cost budget enforced (tests); Ledger records tokens, cost, latency, cache hits per step; Write tools pause for approval
   - ⬜ `E06.S02.T01` Guardian (caps, loop detection, budgets) _(S)_
   - ⬜ `E06.S02.T02` Ledger per step _(S)_
   - ⬜ `E06.S02.T03` HITL approval gate for write tools _(S)_
-- ⬜ **E06.S03** Conversation memory, run state and context packing _(story · L)_
+- ⬜ **E06.S03** Conversation memory, run state and context packing (M26) _(story · L)_
   - _As a user, I want follow-up questions to work and long runs to survive restarts._
   - Acceptance: Validated, immutable message records; bounded history; Summarisation past a token budget; Run state persisted in Postgres; runs resumable; Context packer allocates budget across system, tools, evidence, history
   - ⬜ `E06.S03.T01` Conversation state component with edge-case tests _(M)_
@@ -400,6 +437,17 @@ Legend: ✅ done · 🔵 in progress · ⬜ to do · ⛔ dropped
     - [ ] Serialisation
   - ⬜ `E06.S03.T02` Persisted run state and resume _(M)_
   - ⬜ `E06.S03.T03` Context packer with budgets _(S)_
+- ⬜ **E06.S04** Typed RAG client and RAG as the first tool (M25, M31) _(story · M)_
+  - _As the agent, I want to call the Python RAG service through a typed client, so that retrieval is one of my tools._
+  - Acceptance: TypeScript client generated from the FastAPI OpenAPI schema, responses validated; RAG registered as a read-only tool that returns passages with source IDs; Caller's role passed through, so access control still applies
+  - ⬜ `E06.S04.T01` Generated client with response validation _(S)_
+  - ⬜ `E06.S04.T02` RAG tool wrapper with source IDs and caller role _(S)_
+- ⬜ **E06.S05** Action tools (M32) _(story · M)_
+  - _As an employee, I want the assistant to submit a leave request once I approve it._
+  - Acceptance: At least one write tool against a mock HR system; Runs only after human approval; Repeating a call does not repeat the action
+- ⬜ **E06.S06** Stream agent progress (M34) _(story · S)_
+  - _As a user, I want to see what the agent is doing while I wait._
+  - Acceptance: Step, tool and answer events streamed over SSE; Cancelling the request stops the run
 
 #### ⬜ E07 · Model providers and sandboxed code execution
 `S4: Agent core and evaluation` · `P1` · areas: providers
@@ -407,13 +455,13 @@ Legend: ✅ done · 🔵 in progress · ⬜ to do · ⛔ dropped
 **Goal.** Provider-neutral model access with tool calling and prompt caching, plus a safe code-execution tool.  
 **Links.** DD-16; DD-17
 
-- ⬜ **E07.S01** Two provider adapters with tool calling and prompt caching _(story · L)_
+- ⬜ **E07.S01** Two provider adapters with tool calling and prompt caching (M28.5) _(story · L)_
   - _As the platform, I want to swap or fall back between providers without touching agent code._
   - Acceptance: >=2 providers behind ModelClient; Tool calling and prompt caching implemented per provider; Fallback chain on errors/timeouts; Benchmark: tool-call reliability, latency, cost, cache savings
   - ⬜ `E07.S01.T01` Second provider adapter _(M)_
   - ⬜ `E07.S01.T02` Prompt caching + cache-hit metrics _(S)_
   - ⬜ `E07.S01.T03` Fallback chain and provider benchmark _(M)_
-- ⬜ **E07.S02** Sandboxed run_code tool _(story · M)_
+- ⬜ **E07.S02** Sandboxed run_code tool (M32.5) _(story · M)_
   - _As a user asking calendar arithmetic across countries, I want the agent to compute it in code, safely._
   - Acceptance: Code runs with no network and CPU/memory/time limits; Escape attempts in tests are blocked; Threat model documented (Node vm is not a boundary)
   - ⬜ `E07.S02.T01` Docker-based sandbox runner _(M)_
@@ -425,31 +473,64 @@ Legend: ✅ done · 🔵 in progress · ⬜ to do · ⛔ dropped
 **Goal.** Numbers that show when the agent beats the workflow, at what cost, and that it is safe.  
 **Links.** DD-14; DD-15
 
-- ⬜ **E08.S01** Tracing with Langfuse _(story · S)_
+- ⬜ **E08.S01** Tracing with Langfuse (M19) _(story · S)_
   - Acceptance: Self-hosted Langfuse in compose; Every run traced with steps, tool calls, tokens; Eval scores attached to traces
   - ⬜ `E08.S01.T01` Langfuse in compose and SDK instrumentation _(S)_
-- ⬜ **E08.S02** Agent vs workflow comparison _(story · M)_
+- ⬜ **E08.S02** Agent vs workflow comparison (M33.5) _(story · M)_
   - Acceptance: Table: accuracy, cost per correct answer, p50/p95 latency, steps, by query tag; Committed report with commit SHA
   - ⬜ `E08.S02.T01` Trajectory and task-success metrics _(M)_
   - ⬜ `E08.S02.T02` Run comparison and write up _(S)_
-- ⬜ **E08.S03** Safety evaluation suite _(story · M)_
+- ⬜ **E08.S03** Safety evaluation suite (M33.5) _(story · M)_
   - Acceptance: ACL-leak, prompt-injection-document and HITL-bypass cases; Runs in CI; results in report
   - ⬜ `E08.S03.T01` Plant prompt-injection documents in the corpus _(S)_
   - ⬜ `E08.S03.T02` Safety cases and CI job _(S)_
+
+#### ⬜ E11 · Agent interoperability
+`S4: Agent core and evaluation` · `P1` · areas: agents
+
+**Goal.** The platform's tools work with other agents through standard protocols.  
+**Links.** ADR M0.4 (Python and TypeScript roles)
+
+- ⬜ **E11.S01** MCP server for the platform's tools (M35) _(story · M)_
+  - _As a developer, I want to use the RAG and rules tools from any MCP client._
+  - Acceptance: RAG and rules engine exposed as MCP tools; Same access checks as the API (test); Works from one external MCP client
+- ⬜ **E11.S02** Multi-agent and A2A (stretch) (M36) _(spike · M)_
+  - Acceptance: Started only if E08.S02 shows one agent is not enough; Single agent and multi-agent compared on the same questions; Decision recorded in an ADR
+
+#### ⬜ E12 · Production engineering
+`S4: Agent core and evaluation` · `P1` · areas: infra
+
+**Goal.** Requests fail safely, run fast enough and have a known cost.  
+**Links.** DD-15
+
+- ⬜ **E12.S01** Reliability (M20) _(story · M)_
+  - _As a user, I want a clear response even when a model or store is slow or down._
+  - Acceptance: Timeouts and bounded retries on every external call; Fallback behaviour tested for each dependency; Errors carry the request ID
+- ⬜ **E12.S02** Performance and cost (M21) _(story · M)_
+  - _As the owner, I want to know what an answer costs and where the time goes._
+  - Acceptance: p50/p95 latency per stage; Cost per answer reported; One bottleneck improved, with before and after numbers
+- ⬜ **E12.S03** Deployment and scaling (M23) _(story · M)_
+  - Acceptance: docker compose starts the whole platform; Larger-scale design written up in DD-15
+- ⬜ **E12.S04** Multi-tenancy and governance (M24) _(spike · M)_
+  - Acceptance: Tenant isolation, audit and data lifecycle designed in DD-11; No implementation planned
 
 #### ⬜ E09 · Demo and showcase
 `S5: Demo and showcase` · `P1` · areas: ui, docs
 
 **Goal.** Anyone can understand and see the system working in five minutes.  
 
-- ⬜ **E09.S01** TypeScript chat UI and streaming BFF _(story · M)_
+- ⬜ **E09.S01** TypeScript chat UI and streaming BFF (M37) _(story · M)_
   - Acceptance: SSE streaming answers with citations; Typed client generated from the FastAPI OpenAPI schema; Zod validation; Role switcher to demo ACL
   - ⬜ `E09.S01.T01` BFF with typed client _(S)_
   - ⬜ `E09.S01.T02` Chat UI with citations and role switcher _(M)_
-- ⬜ **E09.S02** Architecture walkthrough and demo video _(story · M)_
+- ⬜ **E09.S02** Architecture walkthrough and demo video (M37) _(story · M)_
   - Acceptance: Current-state architecture diagram; README walkthrough with eval numbers; 3-5 minute video
   - ⬜ `E09.S02.T01` Architecture diagrams (C4 context + container) _(S)_
   - ⬜ `E09.S02.T02` Record and link demo video _(S)_
+- ⬜ **E09.S03** Evaluation report (M38) _(story · S)_
+  - Acceptance: Retrieval, answer and agent results on one page; Every number links to the run that produced it
+- ⬜ **E09.S04** Architecture review (M39) _(story · S)_
+  - Acceptance: What worked, what didn't and what would change at scale; Open risks listed
 
 #### ⬜ E10 · Deep-dive series: design decisions and trade-offs
 `Deep dives (ongoing)` · `P2` · areas: docs
@@ -507,3 +588,4 @@ Legend: ✅ done · 🔵 in progress · ⬜ to do · ⛔ dropped
 | 2026-09-06 | Initial M0–M25 milestone plan | Follow the RAG pipeline end to end |
 | 2026-11-25 | M11–M25 replaced by slices S0–S5 + deep-dive series; evaluation moved first | Code and design review (see §3) |
 | 2026-12 | Plan moved to plan-as-code (`plan.yaml`) and GitHub Issues/Project | Traceability from epic to PR |
+| 2026-12-27 | README roadmap (M0–M39) and slices joined; E11, E12 and 14 stories and spikes added; tracing moved to S3, rules engine to S4 | One plan instead of two |

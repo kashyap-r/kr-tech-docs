@@ -6,7 +6,7 @@ Code: **[kr-ai-workshop/rag-platform](https://github.com/kashyap-r/kr-ai-worksho
 
 ## Start here
 
-1. [Overview](architecture/00-overview.md)
+1. [Overview](architecture/00-overview-n-document-sourcing.md)
 2. [Chunking](architecture/02-chunking.md)
 3. [Embedding](architecture/04-embedding.md)
 4. [Indexing](architecture/05-indexing.md)

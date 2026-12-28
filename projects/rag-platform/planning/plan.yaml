@@ -1,12 +1,13 @@
 # RAG Platform delivery plan: single source of truth for the work breakdown.
 #
 # Edit this file, then:
-#   uv run scripts/planning/plan.py validate   # check structure
-#   uv run scripts/planning/plan.py render     # refresh the breakdown in docs/planning/PLANNING.md
-#   uv run scripts/planning/plan.py sync       # create any missing GitHub issues (never overwrites existing ones)
+#   uv run plan.py validate   # check structure
+#   uv run plan.py render     # refresh the breakdown in PLANNING.md
+#   uv run plan.py sync       # create any missing GitHub issues (never overwrites existing ones)
 #
 # Hierarchy: epic -> story (or spike) -> task -> subtasks (checklist inside the task issue).
 # IDs are permanent. Never renumber; add new ones at the end (E11, E03.S05, E03.S05.T04 ...).
+# (M..) in a title is the milestone number used in the rag-platform README roadmap.
 # status: todo | in-progress | done | dropped     size: XS | S | M | L | XL     priority: P0 | P1 | P2
 # Stories and tasks inherit milestone, areas and priority from their parent unless they set their own.
 
@@ -51,15 +52,15 @@ milestones:
     due: null
   - key: S2
     title: "S2: Grounded answers"
-    description: "Generation with citations and abstention, scored on the golden set."
+    description: "Generation with citations and abstention, scored on the golden set; failures analysed."
     due: null
   - key: S3
     title: "S3: Access-aware retrieval"
-    description: "Principal-aware ACL pre-filtering and a deterministic rules engine exposed as a tool."
+    description: "Principal-aware ACL pre-filtering, plus tracing so agent work starts out observable."
     due: null
   - key: S4
     title: "S4: Agent core and evaluation"
-    description: "Agent loop, tools, guardrails, memory, providers, sandbox; agent vs workflow measured."
+    description: "Agent loop in TypeScript, tools, guardrails, memory, providers, sandbox, MCP; agent vs workflow measured."
     due: null
   - key: S5
     title: "S5: Demo and showcase"
@@ -85,7 +86,7 @@ epics:
     why: >-
       Learn and demonstrate enterprise RAG engineering contract-first, with strict typing,
       tests and an ADR for every major decision.
-    links: ["rag-platform/README.md (original M0-M25 table)", "rag-platform/docs/decisions/"]
+    links: ["kr-ai-workshop/rag-platform/README.md (roadmap)", "kr-tech-docs/projects/rag-platform/decisions/"]
     stories:
       - {id: E00.S01, title: "M0: Engineering foundation (scaffold, domain models, identity)", status: done, done_on: "2026-09-06",
          acceptance: ["uv + Python/TS structure", "Typed domain contracts and document identity model", "ADRs M0.1-M0.6"]}
@@ -109,6 +110,7 @@ epics:
   # ---------------------------------------------------------------- S0
   - id: E01
     title: "Repo hygiene and shareability"
+    status: in-progress
     milestone: S0
     priority: P0
     areas: [repo]
@@ -118,6 +120,7 @@ epics:
     stories:
       - id: E01.S01
         title: "Remove third-party content from the repo and its history"
+        status: in-progress
         size: M
         story: "As the repo owner, I want no third-party copyrighted documents in the repo or its history, so that it is safe to share publicly."
         acceptance:
@@ -125,7 +128,7 @@ epics:
           - "History rewritten (git filter-repo) and force-pushed; verified with git log --all -- <path>"
           - "README states the corpus is synthetic"
         tasks:
-          - {id: E01.S01.T01, title: "Inventory third-party files in docs/ and history", size: XS,
+          - {id: E01.S01.T01, title: "Inventory third-party files in docs/ and history", size: XS, status: done,
              subtasks: ["List PDFs and their origin", "Decide keep/replace-with-link/delete for each"]}
           - {id: E01.S01.T02, title: "Rewrite history with git filter-repo", size: S,
              subtasks: ["Back up the repo", "Run filter-repo for the listed paths", "Force-push and re-clone to verify"]}
@@ -147,17 +150,18 @@ epics:
              subtasks: ["uv setup with cache", "ruff + mypy --strict", "pytest with coverage summary", "Path filter on rag-platform/**"]}
       - id: E01.S04
         title: "Accurate README and planning docs"
+        status: in-progress
         size: S
         story: "As a reviewer, I want the README to tell me what this is, its status and how to run it in five minutes."
         acceptance: ["Milestone table reflects reality and links PLANNING.md", "Quickstart verified on a clean clone", "Architecture diagram embedded", "Links to ADRs, deep dives and the project board"]
         tasks:
-          - {id: E01.S04.T01, title: "Rewrite rag-platform README", size: S,
+          - {id: E01.S04.T01, title: "Rewrite rag-platform README", size: S, status: in-progress,
              subtasks: ["What/why in 5 lines", "Status table linked to PLANNING.md", "Quickstart", "Doc map"]}
-          - {id: E01.S04.T02, title: "Fix the template root README of the monorepo", size: XS,
+          - {id: E01.S04.T02, title: "Fix the template root README of the monorepo", size: XS, status: done,
              subtasks: ["One line per sub-project", "Point to rag-platform as the flagship"]}
 
   - id: E02
-    title: "Data integrity and provenance"
+    title: "Data integrity and provenance (M10.5)"
     milestone: S0
     priority: P0
     areas: [ingestion, retrieval]
@@ -209,7 +213,7 @@ epics:
     links: ["DD-00", "Design review D1, D2"]
     stories:
       - id: E03.S01
-        title: "Golden set v1 with span-based labels"
+        title: "Golden set v1 with span-based labels (M13)"
         size: M
         story: "As an engineer, I want ~40 labelled questions whose labels survive re-chunking, so that I can compare pipeline variants fairly."
         acceptance: ["~40 questions tagged single-hop, multi-hop, structured, out-of-scope, access-restricted", "Labels are (doc_path, quote) spans", "Versioned file with schema validation", "At least 5 per tag"]
@@ -217,7 +221,7 @@ epics:
           - {id: E03.S01.T01, title: "Label schema and loader", size: S, subtasks: ["Pydantic model", "Span-to-chunk resolver", "Tests"]}
           - {id: E03.S01.T02, title: "Write and review the 40 questions", size: M, subtasks: ["Draft per tag", "Check each quote resolves", "Freeze as v1"]}
       - id: E03.S02
-        title: "Retrieval eval harness and baseline"
+        title: "Retrieval eval harness and baseline (M13-M14)"
         size: M
         story: "As an engineer, I want one command that scores retrieval, so that I get recall@k, MRR, nDCG, latency per variant."
         acceptance: ["CLI: eval retrieval --variant X writes a JSON + markdown report", "Baseline numbers for dense, BM25, hybrid, hybrid+rerank committed", "Per-tag breakdown"]
@@ -230,6 +234,19 @@ epics:
         milestone: DD
         size: M
         acceptance: ["docs/deep-dives/DD-00-evaluation.md and notebook merged", "Second (harder) corpus chosen", "Decision log updated"]
+      - id: E03.S04
+        title: "Failure analysis (M16)"
+        milestone: S2
+        size: S
+        story: "As an engineer, I want every wrong answer sorted by cause, so that I fix the right stage first."
+        acceptance: ["Each failed golden question tagged: retrieval, context, generation or data", "Top causes listed in the eval report"]
+      - id: E03.S05
+        title: "Chunking and retrieval experiments (M17)"
+        milestone: S2
+        priority: P1
+        size: M
+        story: "As an engineer, I want to change one setting at a time and see the effect on the golden set."
+        acceptance: ["At least two chunking and two retrieval settings compared with the baseline", "Kept or rejected with numbers in the decision log"]
 
   # ---------------------------------------------------------------- S2
   - id: E04
@@ -241,7 +258,7 @@ epics:
     why: "Original M11-M12; turns retrieval into a usable assistant and makes hallucination measurable."
     stories:
       - id: E04.S01
-        title: "Answer generation service"
+        title: "Answer generation service (M11)"
         size: M
         story: "As an employee, I want a direct answer to my HR question, so that I don't read five policies."
         acceptance: ["POST /answer streams tokens (SSE)", "Prompt template versioned", "Timeouts and one retry", "Uses provider-neutral ModelClient"]
@@ -249,7 +266,7 @@ epics:
           - {id: E04.S01.T01, title: "ModelClient interface + first provider", size: S, areas: [providers]}
           - {id: E04.S01.T02, title: "Answer endpoint with streaming", size: M}
       - id: E04.S02
-        title: "Citations and abstention"
+        title: "Citations and abstention (M12, M15)"
         size: M
         story: "As a user, I want every claim linked to a source, and an honest 'I don't know' when the corpus doesn't say."
         acceptance: ["Each answer sentence maps to >=1 chunk ID", "Out-of-scope questions abstain >=90% on the golden set", "Citation correctness and faithfulness scored"]
@@ -257,6 +274,13 @@ epics:
           - {id: E04.S02.T01, title: "Citation format and renderer", size: S}
           - {id: E04.S02.T02, title: "Abstention policy (score threshold + model instruction)", size: S}
           - {id: E04.S02.T03, title: "Answer eval: correctness, faithfulness, citation accuracy", size: M, areas: [eval]}
+
+      - id: E04.S03
+        title: "User feedback (M18)"
+        priority: P2
+        size: S
+        story: "As a user, I want to say whether an answer helped, so that weak answers get fixed."
+        acceptance: ["Thumbs up/down and comment stored with the request ID", "Reviewed feedback can be added to the golden set"]
 
   # ---------------------------------------------------------------- S3
   - id: E05
@@ -269,7 +293,7 @@ epics:
     links: ["Design review D5", "DD-11"]
     stories:
       - id: E05.S01
-        title: "Principal-aware ACL pre-filter"
+        title: "Principal-aware ACL pre-filter (M22)"
         size: M
         story: "As an employee, I must not see a colleague's PIP notes; as HR, I can."
         acceptance: ["Caller principal (employee / manager / HR) on every request", "Filtering happens before ranking", "Zero leaks on access-restricted golden questions (test in CI)"]
@@ -278,7 +302,8 @@ epics:
           - {id: E05.S01.T02, title: "Pre-filter in both lexical and dense paths", size: M}
           - {id: E05.S01.T03, title: "ACL leak test suite", size: S, areas: [eval]}
       - id: E05.S02
-        title: "Jurisdiction rules engine as a tool"
+        title: "Jurisdiction rules engine as a tool (M27.5)"
+        milestone: S4
         size: M
         story: "As a user asking 'how many leave days do I have left', I want an exact number, not an LLM guess."
         acceptance: ["Rules for SE, DE, IN leave and holidays encoded as data", "Typed function with tests", "Callable as a tool with JSON schema"]
@@ -292,12 +317,12 @@ epics:
     milestone: S4
     priority: P0
     areas: [agents]
-    goal: "A controllable agent loop that plans, calls tools, remembers and stays within budget."
+    goal: "A controllable agent loop, in TypeScript, that plans, calls tools, remembers and stays within budget."
     why: "Moves the platform from retrieval to reasoning and decisions; measured against a fixed workflow on the same eval set."
-    links: ["DD-12", "DD-13", "DD-18"]
+    links: ["DD-12", "DD-13", "DD-18", "ADR M0.4 (Python and TypeScript roles)", "kr-ai-workshop/ts-agent-runtime"]
     stories:
       - id: E06.S01
-        title: "Agent loop with tool registry and router"
+        title: "Agent loop with tool registry and router (M27-M30)"
         size: L
         story: "As a user with a multi-hop question, I want the system to plan and call the right tools."
         acceptance: ["Tool registry with typed schemas (read vs write effects)", "Router chooses workflow vs agent by query type", "Tool errors returned as values, not exceptions"]
@@ -306,7 +331,7 @@ epics:
           - {id: E06.S01.T02, title: "Agent loop (plan, act, observe)", size: M}
           - {id: E06.S01.T03, title: "Router: workflow vs agent", size: S}
       - id: E06.S02
-        title: "Guardrails: Guardian, Ledger and HITL"
+        title: "Guardrails: Guardian, Ledger and HITL (M33)"
         size: M
         story: "As an operator, I want every run bounded in steps, cost and time, and write actions approved by a human."
         acceptance: ["Iteration cap, loop detection, token/cost budget enforced (tests)", "Ledger records tokens, cost, latency, cache hits per step", "Write tools pause for approval"]
@@ -315,7 +340,7 @@ epics:
           - {id: E06.S02.T02, title: "Ledger per step", size: S}
           - {id: E06.S02.T03, title: "HITL approval gate for write tools", size: S}
       - id: E06.S03
-        title: "Conversation memory, run state and context packing"
+        title: "Conversation memory, run state and context packing (M26)"
         size: L
         story: "As a user, I want follow-up questions to work and long runs to survive restarts."
         acceptance: ["Validated, immutable message records; bounded history", "Summarisation past a token budget", "Run state persisted in Postgres; runs resumable", "Context packer allocates budget across system, tools, evidence, history"]
@@ -324,6 +349,27 @@ epics:
              subtasks: ["Empty/invalid roles and content", "Ordering and concurrency", "Bounded size", "Serialisation"]}
           - {id: E06.S03.T02, title: "Persisted run state and resume", size: M, areas: [infra]}
           - {id: E06.S03.T03, title: "Context packer with budgets", size: S}
+
+      - id: E06.S04
+        title: "Typed RAG client and RAG as the first tool (M25, M31)"
+        size: M
+        story: "As the agent, I want to call the Python RAG service through a typed client, so that retrieval is one of my tools."
+        acceptance: ["TypeScript client generated from the FastAPI OpenAPI schema, responses validated", "RAG registered as a read-only tool that returns passages with source IDs", "Caller's role passed through, so access control still applies"]
+        tasks:
+          - {id: E06.S04.T01, title: "Generated client with response validation", size: S}
+          - {id: E06.S04.T02, title: "RAG tool wrapper with source IDs and caller role", size: S}
+      - id: E06.S05
+        title: "Action tools (M32)"
+        priority: P1
+        size: M
+        story: "As an employee, I want the assistant to submit a leave request once I approve it."
+        acceptance: ["At least one write tool against a mock HR system", "Runs only after human approval", "Repeating a call does not repeat the action"]
+      - id: E06.S06
+        title: "Stream agent progress (M34)"
+        priority: P1
+        size: S
+        story: "As a user, I want to see what the agent is doing while I wait."
+        acceptance: ["Step, tool and answer events streamed over SSE", "Cancelling the request stops the run"]
 
   - id: E07
     title: "Model providers and sandboxed code execution"
@@ -334,7 +380,7 @@ epics:
     links: ["DD-16", "DD-17"]
     stories:
       - id: E07.S01
-        title: "Two provider adapters with tool calling and prompt caching"
+        title: "Two provider adapters with tool calling and prompt caching (M28.5)"
         size: L
         story: "As the platform, I want to swap or fall back between providers without touching agent code."
         acceptance: [">=2 providers behind ModelClient", "Tool calling and prompt caching implemented per provider", "Fallback chain on errors/timeouts", "Benchmark: tool-call reliability, latency, cost, cache savings"]
@@ -343,7 +389,7 @@ epics:
           - {id: E07.S01.T02, title: "Prompt caching + cache-hit metrics", size: S}
           - {id: E07.S01.T03, title: "Fallback chain and provider benchmark", size: M, areas: [eval]}
       - id: E07.S02
-        title: "Sandboxed run_code tool"
+        title: "Sandboxed run_code tool (M32.5)"
         size: M
         areas: [agents, security]
         story: "As a user asking calendar arithmetic across countries, I want the agent to compute it in code, safely."
@@ -361,26 +407,79 @@ epics:
     links: ["DD-14", "DD-15"]
     stories:
       - id: E08.S01
-        title: "Tracing with Langfuse"
+        title: "Tracing with Langfuse (M19)"
+        milestone: S3
         size: S
         acceptance: ["Self-hosted Langfuse in compose", "Every run traced with steps, tool calls, tokens", "Eval scores attached to traces"]
         tasks:
           - {id: E08.S01.T01, title: "Langfuse in compose and SDK instrumentation", size: S}
       - id: E08.S02
-        title: "Agent vs workflow comparison"
+        title: "Agent vs workflow comparison (M33.5)"
         size: M
         acceptance: ["Table: accuracy, cost per correct answer, p50/p95 latency, steps, by query tag", "Committed report with commit SHA"]
         tasks:
           - {id: E08.S02.T01, title: "Trajectory and task-success metrics", size: M}
           - {id: E08.S02.T02, title: "Run comparison and write up", size: S, areas: [docs]}
       - id: E08.S03
-        title: "Safety evaluation suite"
+        title: "Safety evaluation suite (M33.5)"
         size: M
         areas: [eval, security]
         acceptance: ["ACL-leak, prompt-injection-document and HITL-bypass cases", "Runs in CI; results in report"]
         tasks:
           - {id: E08.S03.T01, title: "Plant prompt-injection documents in the corpus", size: S}
           - {id: E08.S03.T02, title: "Safety cases and CI job", size: S}
+
+  - id: E11
+    title: "Agent interoperability"
+    milestone: S4
+    priority: P1
+    areas: [agents]
+    goal: "The platform's tools work with other agents through standard protocols."
+    links: ["ADR M0.4 (Python and TypeScript roles)"]
+    stories:
+      - id: E11.S01
+        title: "MCP server for the platform's tools (M35)"
+        size: M
+        story: "As a developer, I want to use the RAG and rules tools from any MCP client."
+        acceptance: ["RAG and rules engine exposed as MCP tools", "Same access checks as the API (test)", "Works from one external MCP client"]
+      - id: E11.S02
+        title: "Multi-agent and A2A (stretch) (M36)"
+        type: spike
+        priority: P2
+        size: M
+        acceptance: ["Started only if E08.S02 shows one agent is not enough", "Single agent and multi-agent compared on the same questions", "Decision recorded in an ADR"]
+
+  - id: E12
+    title: "Production engineering"
+    milestone: S4
+    priority: P1
+    areas: [infra]
+    goal: "Requests fail safely, run fast enough and have a known cost."
+    links: ["DD-15"]
+    stories:
+      - id: E12.S01
+        title: "Reliability (M20)"
+        size: M
+        story: "As a user, I want a clear response even when a model or store is slow or down."
+        acceptance: ["Timeouts and bounded retries on every external call", "Fallback behaviour tested for each dependency", "Errors carry the request ID"]
+      - id: E12.S02
+        title: "Performance and cost (M21)"
+        size: M
+        story: "As the owner, I want to know what an answer costs and where the time goes."
+        acceptance: ["p50/p95 latency per stage", "Cost per answer reported", "One bottleneck improved, with before and after numbers"]
+      - id: E12.S03
+        title: "Deployment and scaling (M23)"
+        milestone: S5
+        priority: P2
+        size: M
+        acceptance: ["docker compose starts the whole platform", "Larger-scale design written up in DD-15"]
+      - id: E12.S04
+        title: "Multi-tenancy and governance (M24)"
+        type: spike
+        milestone: DD
+        priority: P2
+        areas: [security]
+        acceptance: ["Tenant isolation, audit and data lifecycle designed in DD-11", "No implementation planned"]
 
   # ---------------------------------------------------------------- S5
   - id: E09
@@ -391,20 +490,31 @@ epics:
     goal: "Anyone can understand and see the system working in five minutes."
     stories:
       - id: E09.S01
-        title: "TypeScript chat UI and streaming BFF"
+        title: "TypeScript chat UI and streaming BFF (M37)"
         size: M
         acceptance: ["SSE streaming answers with citations", "Typed client generated from the FastAPI OpenAPI schema; Zod validation", "Role switcher to demo ACL"]
         tasks:
           - {id: E09.S01.T01, title: "BFF with typed client", size: S}
           - {id: E09.S01.T02, title: "Chat UI with citations and role switcher", size: M}
       - id: E09.S02
-        title: "Architecture walkthrough and demo video"
+        title: "Architecture walkthrough and demo video (M37)"
         size: M
         areas: [docs]
         acceptance: ["Current-state architecture diagram", "README walkthrough with eval numbers", "3-5 minute video"]
         tasks:
           - {id: E09.S02.T01, title: "Architecture diagrams (C4 context + container)", size: S}
           - {id: E09.S02.T02, title: "Record and link demo video", size: S}
+
+      - id: E09.S03
+        title: "Evaluation report (M38)"
+        size: S
+        areas: [eval, docs]
+        acceptance: ["Retrieval, answer and agent results on one page", "Every number links to the run that produced it"]
+      - id: E09.S04
+        title: "Architecture review (M39)"
+        size: S
+        areas: [docs]
+        acceptance: ["What worked, what didn't and what would change at scale", "Open risks listed"]
 
   # ---------------------------------------------------------------- deep dives
   - id: E10
