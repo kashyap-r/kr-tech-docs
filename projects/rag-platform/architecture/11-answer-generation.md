@@ -600,3 +600,286 @@ M11.1 validation includes:
 - Static type checking and linting
 
 The existing M7–M10 pipeline must remain unaffected by the introduction of these contracts.
+
+## 11.3 Gemini Provider Adapter
+
+### Purpose
+
+Implement the first concrete LLM provider adapter using Google's Gemini API.
+
+The adapter translates the provider-neutral generation contracts into Gemini-specific requests and normalizes Gemini responses into the application's `GenerationResult`.
+
+### Responsibilities
+
+- Accept `GenerationPrompt` and `GenerationConfig`.
+- Translate the system instruction, user prompt, and generation settings into a Gemini request.
+- Invoke the Gemini API synchronously.
+- Extract the generated answer.
+- Normalize model identity, provider identity, token usage, and finish reason.
+- Handle missing credentials, provider errors, and invalid or empty responses.
+- Keep Gemini SDK details isolated within the provider adapter.
+
+### Architecture
+
+```text
+AnswerGenerator (future M11.4)
+        |
+    ModelClient
+        |
+ GeminiModelClient
+        |
+    Gemini SDK
+        |
+   Gemini API
+        |
+ Gemini Response
+        |
+ GenerationResult
+```
+
+### Provider Configuration
+
+- API credentials are supplied through environment configuration.
+- Credentials must not be hardcoded or logged.
+- Model name, temperature, and maximum output tokens are supplied through `GenerationConfig`.
+- The provider adapter is responsible for translating configuration into Gemini API parameters.
+
+### Error Handling
+
+The adapter should distinguish application-level generation failures from provider SDK details.
+
+Expected failure scenarios include:
+
+- Missing or invalid credentials
+- Provider request failure
+- Rate limiting or service unavailability
+- Request timeout
+- Empty or invalid model response
+
+The initial implementation does not include elaborate retries, fallback providers, or multi-provider routing.
+
+### Scope
+
+Included:
+
+- Gemini SDK integration
+- Synchronous text generation
+- Request configuration translation
+- Response normalization
+- Basic error handling
+- Provider adapter unit tests
+
+Deferred:
+
+- Multi-provider registry and routing
+- Automatic provider fallback
+- Streaming generation
+- Retry orchestration
+- Citation validation
+- Evaluation and cost optimization
+
+## 11.4 AnswerGenerator Orchestration & QueryService Integration
+
+### Purpose
+
+Integrate LLM-based answer generation into the existing RAG query pipeline.
+
+M11.4 introduces the application-level orchestration component responsible for converting an assembled context package into a generated answer.
+
+The integration preserves the completed M7–M10 pipeline and adds generation as a downstream stage.
+
+### Architecture
+
+```text
+Query API
+   |
+QueryService
+   |
+Query Understanding (M7)
+   |
+Hybrid Retrieval (M8)
+   |
+Reranking (M9)
+   |
+Context Assembly (M10)
+   |
+ContextPackage
+   |
+AnswerGenerator (M11)
+   |
+PromptBuilder (M11.2)
+   |
+GenerationPrompt
+   |
+ModelClient (M11.1)
+   |
+GeminiModelClient (M11.3)
+   |
+Gemini API
+   |
+GenerationResult
+   |
+QueryService
+```
+
+### AnswerGenerator Responsibilities
+
+- Accept an assembled `ContextPackage`.
+- Construct a provider-neutral `GenerationPrompt` using `PromptBuilder`.
+- Invoke the configured `ModelClient` with the generation configuration.
+- Return the normalized `GenerationResult`.
+- Keep orchestration independent of Gemini-specific SDK details.
+
+### QueryService Integration
+
+The existing `QueryService` already provides:
+
+- Query understanding
+- Hybrid retrieval
+- Reranking
+- Context assembly
+
+M11.4 extends the service with optional generation orchestration.
+
+The existing retrieval-only query flow remains supported.
+
+The generation-enabled flow:
+
+1. Executes the existing retrieval pipeline.
+2. Assembles the M10 `ContextPackage`.
+3. Invokes `AnswerGenerator`.
+4. Returns retrieval results, context package, and generation result.
+
+### Dependency Injection
+
+Generation dependencies are injected into `QueryService`.
+
+The service should not instantiate Gemini SDK clients directly.
+
+This permits:
+
+- Unit testing with mocked generators
+- Provider-independent query orchestration
+- Future substitution of another `ModelClient`
+- Separation of retrieval and generation concerns
+
+### Error Handling
+
+Generation errors must not be silently converted into fabricated answers.
+
+The generation-enabled query flow propagates generation failures to the API layer, which will normalize them in M11.5.
+
+Retrieval-only behavior remains unaffected.
+
+### Scope
+
+Included:
+
+- `AnswerGenerator` orchestration
+- PromptBuilder integration
+- ModelClient integration
+- Generation configuration injection
+- QueryService integration
+- Unit and integration tests
+
+Deferred:
+
+- HTTP response schema changes
+- Streaming
+- Multi-provider routing/fallback
+- Citation validation
+- Advanced retry and resilience mechanisms
+
+## 11.5 API Integration
+
+### Purpose
+
+Expose LLM-generated answers through the existing RAG Query API.
+
+M11.5 integrates the M11 generation pipeline into the FastAPI application while preserving existing retrieval results, context assembly output, and query diagnostics.
+
+### Architecture
+
+```text
+Client
+  |
+POST /query
+  |
+QueryRequest
+  |
+QueryService
+  |
+M7 Query Understanding
+  |
+M8 Hybrid Retrieval
+  |
+M9 Reranking
+  |
+M10 Context Assembly
+  |
+M11 AnswerGenerator
+  |
+GenerationResult
+  |
+QueryResponse
+  |
+Client
+```
+
+### Request Contract
+
+The existing `QueryRequest` remains unchanged in this stage.
+
+The API continues to accept the user query and retrieval configuration through the existing request schema.
+
+### Response Contract
+
+Extend `QueryResponse` to include generation information.
+
+| Attribute | Description |
+|---|---|
+| query | Original user query |
+| results | Retrieval results |
+| result_count | Number of retrieved results |
+| context | Assembled context |
+| answer | Generated natural-language answer |
+| provider | Generation provider identifier |
+| model | Generation model identifier |
+| latency_ms | Overall query processing latency |
+
+Existing response fields must remain available.
+
+### API Integration Responsibilities
+
+- Configure the Gemini generation client.
+- Construct `PromptBuilder` and `AnswerGenerator`.
+- Inject the generator into `QueryService`.
+- Invoke the generation-enabled query flow.
+- Populate the extended response schema.
+- Preserve request ID and structured logging behavior.
+- Normalize generation failures into appropriate HTTP errors.
+
+### Error Handling
+
+Generation failures must not produce a successful response containing a fabricated answer.
+
+Provider errors should be translated into application-level API errors.
+
+The API must not expose API credentials, provider stack traces, or sensitive prompt/context content in error responses.
+
+### Scope
+
+Included:
+
+- Generation dependency wiring
+- Query response extension
+- `/query` endpoint integration
+- Error normalization
+- API integration tests
+
+Deferred:
+
+- Streaming responses
+- Multi-provider routing and fallback
+- Citation and evidence validation
+- Advanced retry and resilience mechanisms
