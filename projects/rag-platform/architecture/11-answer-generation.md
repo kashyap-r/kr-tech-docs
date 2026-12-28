@@ -883,3 +883,48 @@ Deferred:
 - Multi-provider routing and fallback
 - Citation and evidence validation
 - Advanced retry and resilience mechanisms
+
+## M11.6 — Generation Validation & Testing
+
+1. Update architecture documentation
+In kr-tech-docs/projects/rag-platform/architecture/11-generation.md, add subsection 11.6 Generation Validation & Testing.
+
+Document:
+- Unit tests for PromptBuilder
+- Unit tests for GeminiModelClient using an injected mock client
+- Unit tests for AnswerGenerator
+- QueryService generation integration tests
+- API success and failure scenarios
+- Real Gemini end-to-end validation
+- Grounding limitations and observed behavior
+- Test configuration and model used
+
+2. Validate the following scenarios
+Test	Expected result
+Valid query with relevant context	Generated answer
+Query with insufficient context	Model indicates insufficient information
+Empty query	HTTP 422 validation error
+Invalid top_k	HTTP 422 validation error
+Gemini provider failure	HTTP 502
+Empty Gemini response	HTTP 502
+Retrieval/context failure	HTTP 503
+API request with request ID	Response preserves X-Request-ID
+Successful generation	Answer, provider, model, retrieval and context diagnostics returned
+
+3. Mock-based testing
+Ensure the tests don't require a real Gemini API key.
+
+Use the injected client capability in GeminiModelClient to mock:
+- Successful response with answer and token usage
+- Provider exception
+- Empty response text
+- Missing usage metadata
+- Missing candidate/finish reason
+For API tests, inject or override the QueryService with a mock generator rather than making live Gemini calls.
+
+4. Run the full validation
+From rag-platform:
+   uv run pytest
+   uv run ruff check src
+   uv run mypy src
+
